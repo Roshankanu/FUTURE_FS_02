@@ -149,7 +149,7 @@ Base URL: `http://localhost:5000/api`
 | `GET` | `/leads` | Admin | List leads; supports `search`, `status`, `source`, `page`, `limit`, `sortBy`, and `order` |
 | `GET` | `/leads/stats` | Admin | Get dashboard totals and chart data |
 | `GET` | `/leads/:id` | Admin | Get a lead |
-| `PATCH` | `/leads/:id` | Admin | Update a lead |
+| `PATCH` | `/leads/:id` | Admin | Update the lead status and follow-up date |
 | `DELETE` | `/leads/:id` | Admin | Delete a lead |
 | `POST` | `/leads/:id/notes` | Admin | Add a note with `{ "text": "..." }` |
 | `DELETE` | `/leads/:id/notes/:noteId` | Admin | Delete a note |

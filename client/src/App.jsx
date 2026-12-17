@@ -9,6 +9,7 @@ const Login = lazy(() => import("../pages/auth/Login"));
 const Signup = lazy(() => import("../pages/auth/Signup"));
 const PublicLead = lazy(() => import("../pages/leads/PublicLead"));
 const MyLeads = lazy(() => import("../pages/leads/MyLeads"));
+const LeadDetails = lazy(() => import("../pages/leads/LeadDetails"));
 const Dashboard = lazy(() => import("../pages/dashboard/Dashboard"));
 const ProtectedRoute = lazy(() => import("../components/common/ProtectedRoute"));
 const DashboardLayout = lazy(() => import("../pages/dashboard/DashboardLayout"));
@@ -55,6 +56,7 @@ function App() {
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/leads" element={<Leads />} />
                 <Route path="/leads/new" element={<Leads />} />
+                <Route path="/leads/:id" element={<LeadDetails />} />
               </Route>
             </Route>
 

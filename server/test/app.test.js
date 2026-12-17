@@ -4,7 +4,10 @@ import { validationResult } from "express-validator";
 
 import app from "../src/app.js";
 import Admin from "../src/models/Admin.js";
-import { listLeadValidation } from "../src/middlewares/leadValidation.js";
+import {
+  listLeadValidation,
+  updateLeadValidation,
+} from "../src/middlewares/leadValidation.js";
 
 let server;
 let baseUrl;
@@ -70,6 +73,34 @@ test("lead list validation treats blank filters as omitted", async () => {
   );
 
   assert.equal(validationResult(request).isEmpty(), true);
+});
+
+test("lead updates only accept status and follow-up date", async () => {
+  const invalidRequest = {
+    body: {
+      name: "Changed Name",
+      status: "contacted",
+    },
+    params: {},
+    query: {},
+  };
+  await Promise.all(
+    updateLeadValidation.map((validation) => validation.run(invalidRequest))
+  );
+  assert.equal(validationResult(invalidRequest).isEmpty(), false);
+
+  const validRequest = {
+    body: {
+      status: "contacted",
+      followUpDate: "2026-12-18",
+    },
+    params: {},
+    query: {},
+  };
+  await Promise.all(
+    updateLeadValidation.map((validation) => validation.run(validRequest))
+  );
+  assert.equal(validationResult(validRequest).isEmpty(), true);
 });
 
 test("signup rejects an admin signup without an invite code", async () => {

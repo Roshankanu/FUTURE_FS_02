@@ -12,7 +12,6 @@ import {
   createLead,
   deleteLead,
   getLeads,
-  updateLead,
 } from "../../services/leadService";
 import LeadModal from "../../components/leads/LeadModal";
 import StatusBadge from "../../components/leads/StatusBadge";
@@ -52,7 +51,6 @@ const Leads = () => {
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedLead, setSelectedLead] = useState(null);
   const [searchInput, setSearchInput] = useState("");
   const [filters, setFilters] = useState({
     search: "",
@@ -169,19 +167,16 @@ const Leads = () => {
   };
 
   const openCreateModal = () => {
-    setSelectedLead(null);
     setIsModalOpen(true);
   };
 
-  const openEditModal = (lead) => {
-    setSelectedLead(lead);
-    setIsModalOpen(true);
+  const openLeadDetails = (lead) => {
+    navigate(`/leads/${lead._id}`);
   };
 
   const closeModal = () => {
     if (submitting) return;
     setIsModalOpen(false);
-    setSelectedLead(null);
     if (isCreateLeadRoute) {
       navigate("/leads", { replace: true });
     }
@@ -198,14 +193,9 @@ const Leads = () => {
       setSubmitting(true);
       setActionError("");
 
-      if (selectedLead) {
-        await updateLead(selectedLead._id, formData);
-      } else {
-        await createLead(formData);
-      }
+      await createLead(formData);
 
       setIsModalOpen(false);
-      setSelectedLead(null);
       if (isCreateLeadRoute) {
         navigate("/leads", { replace: true });
       }
@@ -499,9 +489,9 @@ const Leads = () => {
                       <div className="flex justify-end gap-1">
                         <button
                           type="button"
-                          onClick={() => openEditModal(lead)}
-                          aria-label={`Edit ${lead.name}`}
-                          title="Edit lead"
+                          onClick={() => openLeadDetails(lead)}
+                          aria-label={`View and edit ${lead.name}`}
+                          title="View and edit lead"
                           className="rounded-lg p-2 text-blue-600 transition hover:bg-blue-50"
                         >
                           <FiEdit2 aria-hidden="true" />
@@ -561,7 +551,6 @@ const Leads = () => {
         isOpen={isModalOpen || isCreateLeadRoute}
         onClose={closeModal}
         onSubmit={handleSaveLead}
-        initialData={selectedLead}
         submitting={submitting}
         onNotesChanged={fetchLeads}
       />

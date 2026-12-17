@@ -46,41 +46,9 @@ const leadValidation = [
 ];
 
 const updateLeadValidation = [
-  body("name")
-    .optional()
-    .trim()
-    .notEmpty()
-    .withMessage("Name cannot be empty")
-    .isLength({ max: 100 })
-    .withMessage("Name cannot exceed 100 characters"),
-
-  body("email")
-    .optional()
-    .trim()
-    .isEmail()
-    .withMessage("Enter a valid email address")
-    .normalizeEmail({ gmail_remove_dots: false })
-    .isLength({ max: 254 })
-    .withMessage("Email is too long"),
-
-  body("phone")
-    .optional()
-    .trim()
-    .isLength({ max: 30 })
-    .withMessage("Phone number is too long"),
-
-  body("message")
-    .optional()
-    .trim()
-    .notEmpty()
-    .withMessage("Message cannot be empty")
-    .isLength({ max: 2000 })
-    .withMessage("Message cannot exceed 2000 characters"),
-
-  body("source")
-    .optional()
-    .isIn(["Website", "Social Media", "Referral", "Other"])
-    .withMessage("Invalid lead source"),
+  body("*")
+    .custom((_, { path }) => ["status", "followUpDate"].includes(path))
+    .withMessage("Only lead status and follow-up date can be updated"),
 
   body("status")
     .optional()

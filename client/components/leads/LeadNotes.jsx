@@ -69,6 +69,10 @@ const LeadNotes = ({ lead, onChanged }) => {
       <h3 className="text-sm font-bold text-slate-900">
         Follow-up notes ({notes.length})
       </h3>
+      <p className="mt-1 text-sm text-slate-500">
+        Record calls, emails, and next steps. Each note stays with this lead and
+        includes its author and timestamp.
+      </p>
 
       {error && (
         <p

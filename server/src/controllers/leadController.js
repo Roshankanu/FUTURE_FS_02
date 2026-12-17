@@ -168,15 +168,17 @@ export const getLeadById = asyncHandler(async (req, res) => {
 });
 
 export const updateLead = asyncHandler(async (req, res) => {
-  const allowedFields = [
-    "name",
-    "email",
-    "phone",
-    "message",
-    "source",
-    "status",
-    "followUpDate",
-  ];
+  const allowedFields = ["status", "followUpDate"];
+  const invalidFields = Object.keys(req.body).filter(
+    (field) => !allowedFields.includes(field)
+  );
+
+  if (invalidFields.length > 0) {
+    throw new ApiError(
+      400,
+      "Only lead status and follow-up date can be updated"
+    );
+  }
 
   const updates = {};
 
@@ -195,13 +197,6 @@ export const updateLead = asyncHandler(async (req, res) => {
     !["new", "contacted", "converted"].includes(updates.status)
   ) {
     throw new ApiError(400, "Invalid lead status");
-  }
-
-  if (
-    updates.source &&
-    !["Website", "Social Media", "Referral", "Other"].includes(updates.source)
-  ) {
-    throw new ApiError(400, "Invalid lead source");
   }
 
   const lead = await Lead.findByIdAndUpdate(
