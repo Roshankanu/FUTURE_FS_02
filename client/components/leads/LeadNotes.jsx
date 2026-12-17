@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FiTrash2 } from "react-icons/fi";
 
 import { addLeadNote, deleteLeadNote } from "../../services/leadService";
+import ConfirmDialog from "../common/ConfirmDialog";
 
 const formatDateTime = (value) => {
   const date = new Date(value);
@@ -20,6 +21,8 @@ const LeadNotes = ({ lead, onChanged }) => {
   const [notes, setNotes] = useState(lead.notes ?? []);
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
+  const [noteToDelete, setNoteToDelete] = useState(null);
+  const [deletingNote, setDeletingNote] = useState(false);
   const [error, setError] = useState("");
 
   const handleAdd = async (event) => {
@@ -45,19 +48,23 @@ const LeadNotes = ({ lead, onChanged }) => {
     }
   };
 
-  const handleDelete = async (noteId) => {
-    if (!window.confirm("Delete this note?")) return;
+  const handleDelete = async () => {
+    if (!noteToDelete) return;
 
     try {
       setError("");
-      const response = await deleteLeadNote(lead._id, noteId);
+      setDeletingNote(true);
+      const response = await deleteLeadNote(lead._id, noteToDelete._id);
       setNotes(response.data.notes ?? []);
+      setNoteToDelete(null);
       onChanged?.();
     } catch (requestError) {
       setError(
         requestError.response?.data?.message ||
           "Unable to delete the note. Please try again."
       );
+    } finally {
+      setDeletingNote(false);
     }
   };
 
@@ -122,7 +129,7 @@ const LeadNotes = ({ lead, onChanged }) => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => handleDelete(note._id)}
+                  onClick={() => setNoteToDelete(note)}
                   aria-label="Delete note"
                   title="Delete note"
                   className="shrink-0 rounded-lg p-1.5 text-red-600 transition hover:bg-red-50"
@@ -137,6 +144,23 @@ const LeadNotes = ({ lead, onChanged }) => {
           ))}
         </ul>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(noteToDelete)}
+        title="Are you sure you want to delete this note?"
+        description="This note will be permanently removed from the lead."
+        confirmLabel="Delete note"
+        processing={deletingNote}
+        processingLabel="Deleting..."
+        error={error}
+        onCancel={() => {
+          if (!deletingNote) {
+            setError("");
+            setNoteToDelete(null);
+          }
+        }}
+        onConfirm={() => void handleDelete()}
+      />
     </section>
   );
 };

@@ -15,6 +15,7 @@ import {
 } from "../../services/leadService";
 import LeadModal from "../../components/leads/LeadModal";
 import StatusBadge from "../../components/leads/StatusBadge";
+import ConfirmDialog from "../../components/common/ConfirmDialog";
 
 const PAGE_SIZE = 10;
 
@@ -51,6 +52,8 @@ const Leads = () => {
   const [loadError, setLoadError] = useState("");
   const [actionError, setActionError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [leadToDelete, setLeadToDelete] = useState(null);
+  const [deletingLead, setDeletingLead] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [filters, setFilters] = useState({
     search: "",
@@ -212,12 +215,14 @@ const Leads = () => {
     }
   };
 
-  const handleDeleteLead = async (lead) => {
-    if (!window.confirm(`Delete the lead for ${lead.name}?`)) return;
+  const handleDeleteLead = async () => {
+    if (!leadToDelete) return;
 
     try {
       setActionError("");
-      await deleteLead(lead._id);
+      setDeletingLead(true);
+      await deleteLead(leadToDelete._id);
+      setLeadToDelete(null);
       setLoading(true);
       setLoadError("");
       await fetchLeads();
@@ -226,6 +231,8 @@ const Leads = () => {
         requestError.response?.data?.message ||
           "Unable to delete the lead. Please try again."
       );
+    } finally {
+      setDeletingLead(false);
     }
   };
 
@@ -498,7 +505,7 @@ const Leads = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => void handleDeleteLead(lead)}
+                          onClick={() => setLeadToDelete(lead)}
                           aria-label={`Delete ${lead.name}`}
                           title="Delete lead"
                           className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"
@@ -553,6 +560,27 @@ const Leads = () => {
         onSubmit={handleSaveLead}
         submitting={submitting}
         onNotesChanged={fetchLeads}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(leadToDelete)}
+        title="Are you sure you want to delete the lead?"
+        description={
+          leadToDelete
+            ? `The lead for ${leadToDelete.name} will be permanently deleted.`
+            : "This lead will be permanently deleted."
+        }
+        confirmLabel="Delete lead"
+        processing={deletingLead}
+        processingLabel="Deleting..."
+        error={actionError}
+        onCancel={() => {
+          if (!deletingLead) {
+            setActionError("");
+            setLeadToDelete(null);
+          }
+        }}
+        onConfirm={() => void handleDeleteLead()}
       />
     </div>
   );

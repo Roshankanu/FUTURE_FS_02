@@ -1,65 +1,63 @@
 # LeadNest CRM
 
-LeadNest is a full-stack lead management application. Visitors can submit a
-lead without creating an account, and the administrator can review and manage
-those leads from a protected dashboard.
+LeadNest is a full-stack lead management application built with React, Express,
+and MongoDB. It supports public lead submissions and a protected administrator
+workspace for reviewing, updating, filtering, and converting leads.
 
 ## Features
 
-- **Public lead form**: submit a name, email, optional phone number, source,
-  and message without signing in. The form confirms that the admin received
-  the request.
-- **Single administrator account**: only one admin can exist at a time.
-  Admin signup requires an invite code and is blocked while an admin account
-  exists. The signed-in admin can delete their own account from the dashboard
-  profile before a replacement is created.
-- **Lead management**: view, search, filter, sort, update, and delete leads.
-- **Lead pipeline**: track leads as `new`, `contacted`, or `converted`.
-- **Follow-ups**: set follow-up dates and add or delete admin notes.
-- **Dashboard analytics**: view lead totals, conversion rate, overdue
-  follow-ups, and charts grouped by status and source.
-- **Request protection**: input validation, JWT authentication for protected
-  routes, Helmet, configured CORS, request-size limits, and rate limits for
-  API, authentication, and lead-submission requests.
+- Public lead submission from `/public-lead`, with no account required
+- Single-administrator accounts protected by an invite code
+- JWT-based administrator sign-in and account deletion
+- Lead management with search, status/source filters, sorting, pagination, and deletion
+- Lead status pipeline: `new`, `contacted`, and `converted`
+- Optional follow-up dates and overdue follow-up tracking
+- Admin notes on lead detail pages
+- Dashboard totals, conversion rate, and status/source charts
+- Validation, Helmet security headers, CORS, request limits, and rate limiting
+- Responsive React UI with loading, empty, and error states
 
-## Tech stack
+## Technology
 
-| Layer | Technologies |
+| Area | Technology |
 |---|---|
-| Client | React 19, Vite, Tailwind CSS 4, React Router, Axios, Recharts |
-| Server | Node.js, Express 5 |
-| Database | MongoDB with Mongoose |
-| Authentication | JWT and bcryptjs |
+| Frontend | React 19, React Router 7, Vite 8, Tailwind CSS 4, Axios, Recharts |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose 9 |
+| Authentication | JSON Web Tokens and bcryptjs |
 
-## Project structure
+## Repository structure
 
 ```text
 client/
-  components/       Shared UI components
-  context/          Authentication context
-  pages/            Login, admin dashboard, and public lead form
-  services/         API clients
-  src/              App and entry point
+  components/    Shared lead, authentication, and layout components
+  context/       Frontend authentication state
+  pages/         Authentication, dashboard, and lead pages
+  services/      Axios API clients
+  src/           App routes and React entry point
+  public/        Static assets
+
 server/
   src/
-    config/         Database connection
-    controllers/    Request handlers
-    middlewares/    Authentication, validation, and error handling
-    models/         Admin, user, and lead schemas
-    routes/         Auth and lead API routes
-    scripts/        Admin bootstrap script
-  test/             Node.js API smoke tests
+    config/      MongoDB connection
+    controllers/ Auth and lead request handlers
+    middlewares/ JWT authorization and request validation
+    models/      Admin, user, and lead schemas
+    routes/      REST API route definitions
+    scripts/     Initial administrator creation script
+  test/          Node.js API tests
 ```
 
-## Requirements
+## Prerequisites
 
-- Node.js and npm (use a Node.js release supported by the installed Vite 8
-  version)
-- MongoDB, either local or MongoDB Atlas
+- Node.js and npm
+- MongoDB running locally or a MongoDB Atlas connection string
 
-## Setup
+## Local setup
 
-### 1. Configure the server
+Run the API and client in separate terminals.
+
+### 1. Configure and start the server
 
 ```powershell
 cd server
@@ -67,40 +65,46 @@ npm install
 Copy-Item .env.example .env
 ```
 
-On macOS/Linux, use `cp .env.example .env` instead of `Copy-Item`.
+On macOS or Linux:
 
-Edit `server/.env` and set the values:
+```bash
+cp .env.example .env
+```
 
-| Variable | Required for | Description |
-|---|---|---|
-| `PORT` | Optional | API port; defaults to `5000` |
-| `MONGODB_URI` | Server and admin bootstrap | MongoDB connection string |
-| `JWT_SECRET` | Server | Secret used to sign and verify tokens |
-| `CLIENT_URL` | Server | Allowed client origin, typically `http://localhost:5173` |
-| `ADMIN_SIGNUP_CODE` | Admin signup | Invite code for creating an admin through the signup page |
-| `ADMIN_NAME` | `npm run create-admin` | Name for the initial admin account |
-| `ADMIN_EMAIL` | `npm run create-admin` | Email for the initial admin account |
-| `ADMIN_PASSWORD` | `npm run create-admin` | Password for the initial admin account |
+Set these values in `server/.env`:
 
-The server requires `MONGODB_URI` and `JWT_SECRET` to start. Either create the
-first admin with the script below or start the server and use the admin signup
-page with `ADMIN_SIGNUP_CODE`.
+| Variable | Required | Purpose |
+|---|---:|---|
+| `MONGODB_URI` | Yes | MongoDB connection string |
+| `JWT_SECRET` | Yes | Secret used to sign and verify JWTs |
+| `PORT` | No | API port; defaults to `5000` |
+| `CLIENT_URL` | Recommended | Allowed browser origin; use `http://localhost:5173` locally |
+| `ADMIN_SIGNUP_CODE` | For UI signup | Invite code required to create the sole administrator |
+| `ADMIN_NAME` | For bootstrap script | Initial administrator name |
+| `ADMIN_EMAIL` | For bootstrap script | Initial administrator email |
+| `ADMIN_PASSWORD` | For bootstrap script | Initial administrator password |
 
-To create the initial admin from the configured `ADMIN_*` values:
+Create the initial administrator through the signup page by setting
+`ADMIN_SIGNUP_CODE`, or bootstrap it from `ADMIN_NAME`, `ADMIN_EMAIL`, and
+`ADMIN_PASSWORD`:
 
 ```powershell
 npm run create-admin
 ```
 
-Start the API in its own terminal:
+Only one administrator may exist. If one already exists, the signup page and
+bootstrap script will reject the creation attempt.
+
+Start the API:
 
 ```powershell
 npm run dev
 ```
 
-The API listens on port `5000` by default.
+The API root is `http://localhost:5000/`, and the REST API is under
+`http://localhost:5000/api`.
 
-### 2. Configure and run the client
+### 2. Configure and start the client
 
 In another terminal:
 
@@ -111,74 +115,102 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-On macOS/Linux, use `cp .env.example .env`. The provided client example points
-to `http://localhost:5000/api`. The Vite development server also proxies `/api`
-to `http://localhost:5000` when `VITE_API_URL` is unset.
+On macOS or Linux:
 
-| Variable | Description |
-|---|---|
-| `VITE_API_URL` | API base URL; defaults to `/api` (proxied by Vite during development) |
+```bash
+cp .env.example .env
+```
+
+The default `VITE_API_URL` in `.env.example` is
+`http://localhost:5000/api`. The Vite configuration also proxies `/api` to
+`http://localhost:5000` when `VITE_API_URL` is unset.
 
 Open `http://localhost:5173`.
 
-### Using the app
+## Using the application
 
-- Select **Create Public Lead** on the login page to open the public form at
-  `/public-lead`. No account is needed.
-- Sign in as the administrator to open the dashboard.
-- To create an admin through the app, use **Create admin account** on the login
-  page. Admin signup requires `ADMIN_SIGNUP_CODE` and is available only when no
-  admin exists.
-- To replace an admin, use **Delete administrator** in the dashboard profile.
-  After deletion, create the replacement through the signup page or the admin
-  bootstrap script.
+1. Open `/public-lead` to submit a lead without an account.
+2. Open `/login` for administrator sign-in.
+3. Create the administrator through `/signup` with the configured
+   `ADMIN_SIGNUP_CODE`.
+   
+4. Use `/dashboard` for totals and charts.
+5. Use `/leads` to search, filter, paginate, add, update, or delete leads.
+6. Open `/leads/:id` to change status/follow-up date and manage notes.
 
-## API
+The logged-in administrator can delete its own account from the dashboard
+profile area. The existing administrator must be deleted before another one
+can be created.
 
-Base URL: `http://localhost:5000/api`
+## API reference
 
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| `POST` | `/auth/signup` | Public; admin invite code required | Create the single admin account |
-| `POST` | `/auth/login` | Public; admin only | Sign in and receive a JWT |
-| `GET` | `/auth/me` | Authenticated | Get the current account |
-| `DELETE` | `/auth/me` | Admin | Delete the signed-in admin account |
-| `POST` | `/leads/public` | Public | Submit a lead without an account |
-| `POST` | `/leads` | Authenticated | Submit a lead as an authenticated account |
-| `GET` | `/leads/my` | User token | List leads associated with the current user |
-| `GET` | `/leads` | Admin | List leads; supports `search`, `status`, `source`, `page`, `limit`, `sortBy`, and `order` |
-| `GET` | `/leads/stats` | Admin | Get dashboard totals and chart data |
-| `GET` | `/leads/:id` | Admin | Get a lead |
-| `PATCH` | `/leads/:id` | Admin | Update the lead status and follow-up date |
-| `DELETE` | `/leads/:id` | Admin | Delete a lead |
-| `POST` | `/leads/:id/notes` | Admin | Add a note with `{ "text": "..." }` |
-| `DELETE` | `/leads/:id/notes/:noteId` | Admin | Delete a note |
+Base URL:
 
-Protected endpoints require an `Authorization: Bearer <token>` header. New
-user signup and user login are disabled; the public lead endpoint is the
-unauthenticated submission flow. The `/leads/my` route remains for existing
-user accounts.
-
-Example public submission:
-
-```bash
-curl -X POST http://localhost:5000/api/leads/public \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Jane Doe","email":"jane@example.com","phone":"","source":"Website","message":"I need a website"}'
+```text
+http://localhost:5000/api
 ```
 
-The supported lead sources are `Website`, `Social Media`, `Referral`, and
-`Other`.
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/auth/signup` | Public | Create the sole administrator; requires `adminCode` |
+| `POST` | `/auth/login` | Public | Sign in as administrator and receive a JWT |
+| `GET` | `/auth/me` | Authenticated | Return the current account |
+| `DELETE` | `/auth/me` | Administrator | Delete the signed-in administrator |
+| `POST` | `/leads/public` | Public | Submit a lead without authentication |
+| `POST` | `/leads` | Authenticated | Submit a lead as an existing account |
+| `GET` | `/leads/my` | Existing user account | Return leads created by that user |
+| `GET` | `/leads` | Administrator | List, search, filter, and paginate leads |
+| `GET` | `/leads/stats` | Administrator | Return dashboard metrics and chart data |
+| `GET` | `/leads/:id` | Administrator | Return one lead |
+| `PATCH` | `/leads/:id` | Administrator | Update `status` and/or `followUpDate` |
+| `DELETE` | `/leads/:id` | Administrator | Delete a lead |
+| `POST` | `/leads/:id/notes` | Administrator | Add `{ "text": "Note" }` |
+| `DELETE` | `/leads/:id/notes/:noteId` | Administrator | Delete a note |
+
+Protected endpoints require:
+
+```text
+Authorization: Bearer <jwt>
+```
+
+The lead list supports `search`, `status`, `source`, `page`, `limit`,
+`sortBy`, and `order`. Supported values are:
+
+- Status: `new`, `contacted`, `converted`
+- Source: `Website`, `Social Media`, `Referral`, `Other`
+- Sort field: `createdAt`, `updatedAt`, `name`, `email`
+- Order: `asc`, `desc`
+
+Example public lead submission:
+
+```powershell
+curl.exe -X POST http://localhost:5000/api/leads/public `
+  -H "Content-Type: application/json" `
+  -d '{\"name\":\"Jane Doe\",\"email\":\"jane@example.com\",\"phone\":\"\",\"source\":\"Website\",\"message\":\"I need a CRM website\"}'
+```
+
+## Security behavior
+
+- Administrator signup and login requests are limited to 20 attempts per 15 minutes
+- Public lead submissions are limited to 50 attempts per hour
+- General `/api` requests are limited to 200 requests per 15 minutes
+- JSON request bodies are limited to 10 KB
+- Admin invite codes are compared in constant time
+- Passwords are hashed with bcrypt before storage
+- Lead update payloads accept only status and follow-up date
 
 ## Scripts
+
+Run each command in the corresponding directory.
 
 | Directory | Command | Purpose |
 |---|---|---|
 | `server` | `npm run dev` | Start the API with nodemon |
-| `server` | `npm run create-admin` | Create the initial admin from environment variables |
-| `server` | `npm test` | Run server tests |
+| `server` | `npm start` | Start the API with Node.js |
+| `server` | `npm run create-admin` | Create the initial administrator from environment variables |
+| `server` | `npm test` | Run Node.js API tests |
 | `client` | `npm run dev` | Start the Vite development server |
-| `client` | `npm run build` | Create the production client bundle |
+| `client` | `npm run build` | Create the production bundle |
 | `client` | `npm run preview` | Preview the production bundle |
 | `client` | `npm run lint` | Run ESLint |
 

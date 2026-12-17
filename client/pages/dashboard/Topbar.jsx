@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../hooks/useAuth";
 import { deleteAdminAccount } from "../../services/authService";
+import ConfirmDialog from "../../components/common/ConfirmDialog";
 
 const Topbar = ({ onMenuClick }) => {
   const { admin, logout } = useAuth();
@@ -11,6 +12,7 @@ const Topbar = ({ onMenuClick }) => {
   const { pathname } = useLocation();
   const [isProfileOpen, setProfileOpen] = useState(false);
   const [isDeleting, setDeleting] = useState(false);
+  const [isDeleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const profileRef = useRef(null);
   const title = pathname.startsWith("/leads") ? "Leads" : "Dashboard";
@@ -22,14 +24,6 @@ const Topbar = ({ onMenuClick }) => {
   const initial = displayName.charAt(0).toUpperCase();
 
   const handleDeleteAdmin = async () => {
-    if (
-      !window.confirm(
-        "Delete your administrator account? This cannot be undone. A new admin can sign up after deletion."
-      )
-    ) {
-      return;
-    }
-
     setDeleteError("");
     setDeleting(true);
 
@@ -52,6 +46,12 @@ const Topbar = ({ onMenuClick }) => {
     } finally {
       setDeleting(false);
     }
+  };
+
+  const openDeleteConfirm = () => {
+    setDeleteError("");
+    setProfileOpen(false);
+    setDeleteConfirmOpen(true);
   };
 
   useEffect(() => {
@@ -180,7 +180,7 @@ const Topbar = ({ onMenuClick }) => {
             )}
             <button
               type="button"
-              onClick={handleDeleteAdmin}
+              onClick={openDeleteConfirm}
               disabled={isDeleting}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-3.5 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -190,6 +190,18 @@ const Topbar = ({ onMenuClick }) => {
           </div>
         </section>
       </div>
+
+      <ConfirmDialog
+        isOpen={isDeleteConfirmOpen}
+        title="Are you sure you want to delete the administrator?"
+        description="This action cannot be undone. After deletion, another administrator can sign up using the configured invite code."
+        confirmLabel="Delete administrator"
+        processing={isDeleting}
+        processingLabel="Deleting..."
+        error={deleteError}
+        onCancel={() => setDeleteConfirmOpen(false)}
+        onConfirm={() => void handleDeleteAdmin()}
+      />
     </header>
   );
 };
