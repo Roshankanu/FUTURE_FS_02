@@ -84,6 +84,9 @@ Set these values in `server/.env`:
 | `ADMIN_EMAIL` | For bootstrap script | Initial administrator email |
 | `ADMIN_PASSWORD` | For bootstrap script | Initial administrator password |
 
+ADMIN_SIGNUP_CODE=roshan123456789987654321
+
+
 Create the initial administrator through the signup page by setting
 `ADMIN_SIGNUP_CODE`, or bootstrap it from `ADMIN_NAME`, `ADMIN_EMAIL`, and
 `ADMIN_PASSWORD`:
